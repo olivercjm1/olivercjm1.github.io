@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#242943"><meta name="description" content="A tiny pastel birthday planet. A bouncy little friend. A song just for you."><title>A little birthday planet</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="preload" href="audio/birthday-ukulele.mp3" as="fetch" type="audio/mpeg" crossorigin></head>
+<body>
+<canvas id="world" aria-label="Drag to spin a pastel birthday planet with a soft five-pointed star mascot in a three-color party hat" tabindex="0"></canvas><div class="grain" aria-hidden="true"></div>
+<header><span class="little-title">happy birthday <span>✧</span></span><button id="sound" class="round-button" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5-6 5H2v4h3l6 5Z"/><path class="sound-waves" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></button></header>
+<main><div id="notes" class="music-notes" aria-hidden="true"></div></main>
+<footer><button id="sing" class="play-button"><span class="play-icon" aria-hidden="true">▶</span><span id="sing-label">Birthday song</span></button><span id="time" aria-hidden="true">0:00</span></footer>
+<div hidden><span id="speech"></span><button id="player-play"><span id="player-icon"></span></button><span id="track-status"></span></div><div id="lyrics" class="sr-only" role="status" aria-live="polite"></div><div id="toast" role="status"></div>
+<noscript><p class="no-script">Enable JavaScript to visit your little planet.</p></noscript><script type="module" src="world.js"></script>
+</body></html>

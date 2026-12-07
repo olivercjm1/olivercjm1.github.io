@@ -1,0 +1,40 @@
+# Little Orbit
+
+A responsive 3D birthday planet with a soft five-pointed star mascot, a three-colour party hat, drag-to-spin controls, idle animations, floating music notes and a complete vocal-and-ukulele birthday soundtrack.
+
+## Run locally
+
+Install Node.js 20 or newer, extract the ZIP, then run these commands from this folder:
+
+```sh
+node server.mjs
+```
+
+Open http://localhost:4173. No dependency installation or build is needed. Use a local server rather than opening index.html directly because the page uses JavaScript modules and loads local audio.
+
+## Edit
+
+- `dist/world.js`: the 3D scene, character, interactions, animation and audio playback.
+- `dist/style.css`: page layout, colours and controls.
+- `dist/index.html`: the minimal page markup.
+- `dist/audio/birthday-ukulele.mp3`: the full birthday BGM.
+- `dist/vendor/three.module.js`: the bundled Three.js renderer.
+- `server.mjs`: the local preview server.
+
+The music downloads and decodes in the background as the page opens, so pressing Play does not normally need to wait for the full MP3. A short leading-silence check preserves the first musical attack. Sound still begins only after a visitor presses Play.
+
+The `rate` constant in world.js controls the vocal pitch and playback speed. Set it to 1 for the original recording; the default is 1.28 for a smaller, squeakier character voice. Mute keeps the musical timeline running silently and switches the character to idle activities. Pause stops the music and also switches to idle activities. The star nibbles a cookie, follows a feather, wiggles, stretches or looks around.
+
+Drag or swipe across the scene to spin the planet. Arrow keys also rotate it when the canvas has focus. The character stays facing the visitor while the landscape rotates underneath. Motion is reduced for visitors who enable Reduce Motion.
+
+## Publish
+
+Upload the contents of `dist/` to any static web host. All runtime assets are included; no API key or remote CDN is required.
+
+## Credits
+
+The birthday soundtrack is a real vocal-and-ukulele performance by WKG-518, released under CC0. See `dist/credits.txt` for the source and licence. The higher playback rate is applied in the browser.
+
+Three.js is distributed under the MIT licence. See `dist/vendor/THREE-LICENSE.txt`.
+
+The scene and character are original code-built models inspired by the requested soft 3D toy-world direction. No official HoYoverse artwork or models are included.
