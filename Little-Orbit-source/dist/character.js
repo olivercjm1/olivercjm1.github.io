@@ -1,6 +1,8 @@
-// Your supplied SVG is preserved exactly. Load kuru.js with the defer attribute.
-(() => {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-54 -144 108 210" width="108" height="210" aria-hidden="true">
+import * as THREE from './vendor/three.module.js';
+
+// Your exact updated SVG, rendered as a flat 2D character in the existing scene.
+export const birthdayColors={skin:'#ffefe5',hair:'#a4909b',eye:'#5b34ad',eyeLight:'#eda9e7',outfit:'#292435',trim:'#ebcf99',pink:'#edb0c4',yellow:'#f1d58f',blue:'#a6cedc'};
+const characterSVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-54 -144 108 210" width="108" height="210" aria-hidden="true">
             <!-- Back hair -->
             <ellipse cx="0" cy="-20" rx="40" ry="60" fill="#a4909b" stroke="#514550" stroke-width="1.2" />
 
@@ -129,89 +131,44 @@
                 <rect x="9.9" y="-35" width="10.2" height="6" />
             </g>
         </svg>`;
-  const css = `
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: grid;
-            place-items: center;
-        }
+// Squeezing is an explicit interaction, so it still works when idle motion is zero.
+function characterSqueezeFrame(time,tapAt){
+ const age=time-tapAt,tapped=age>=0&&age<1.05;
+ const squash=tapped?Math.max(-.075,Math.min(.26,Math.exp(-age*5.8)*Math.sin(age*17)*.32)):0;
+ return {squash,tapped,x:1+squash*.55,y:1-squash};
+}
 
-        #kuru {
-            padding: 0;
-            border: 0;
-            background: transparent;
-            cursor: pointer;
-            touch-action: manipulation;
-            transform-origin: center 97.14%;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        #kuru svg {
-            display: block;
-            width: auto;
-            height: min(82vh, 600px);
-            max-width: 90vw;
-            pointer-events: none;
-        }
-
-        #kuru:focus-visible {
-            outline: 2px solid #5b34ad;
-            outline-offset: 8px;
-        }
-    `;
-  function mountKuru() {
-    let kuru = document.getElementById('kuru');
-    if (!kuru) {
-      kuru = document.createElement('button');
-      kuru.id = 'kuru';
-      document.body.appendChild(kuru);
+export function createBirthdayCharacter() {
+  const root=new THREE.Group();root.name='kuru-seated-2d';
+  let mask=null,tapAt=-Infinity;
+  const texture=new THREE.TextureLoader().load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(characterSVG),loaded=>{
+    const canvas=document.createElement('canvas');canvas.width=648;canvas.height=1260;
+    const context=canvas.getContext('2d',{willReadFrequently:true});
+    context.drawImage(loaded.image,0,0,canvas.width,canvas.height);
+    mask={width:canvas.width,height:canvas.height,data:context.getImageData(0,0,canvas.width,canvas.height).data};
+  });
+  texture.colorSpace=THREE.SRGBColorSpace;
+  const geometry=new THREE.PlaneGeometry(108*.008,210*.008);
+  const material=new THREE.MeshBasicMaterial({map:texture,alphaTest:.1,alphaToCoverage:true,transparent:false,toneMapped:false,side:THREE.DoubleSide});
+  const art=new THREE.Mesh(geometry,material);art.name='updated-kuru-art';
+  art.position.set(0,.48+39*.008,0);root.add(art);
+  // Skip transparent margins when the scene tests taps on the character.
+  const baseRaycast=art.raycast;
+  art.raycast=function(raycaster,hits){
+    const candidates=[];baseRaycast.call(this,raycaster,candidates);
+    for(const hit of candidates){
+      if(!mask||!hit.uv){hits.push(hit);continue;}
+      const x=Math.max(0,Math.min(mask.width-1,Math.floor(hit.uv.x*mask.width)));
+      const y=Math.max(0,Math.min(mask.height-1,Math.floor((1-hit.uv.y)*mask.height)));
+      if(mask.data[(y*mask.width+x)*4+3]>=26)hits.push(hit);
     }
-    if (kuru.dataset.kuruMounted === 'true') return;
-    kuru.dataset.kuruMounted = 'true';
-    kuru.type = 'button';
-    kuru.setAttribute('aria-label', 'Squeeze Kuru');
-    kuru.innerHTML = svg;
-    if (!document.getElementById('kuru-styles')) {
-      const style = document.createElement('style');
-      style.id = 'kuru-styles';
-      style.textContent = css;
-      document.head.appendChild(style);
-    }
-
-    let squeezeAt = -Infinity;
-    let frameId = 0;
-    kuru.dataset.action = 'sitting';
-
-    function reset() {
-      cancelAnimationFrame(frameId);
-      frameId = 0;
-      kuru.style.transform = '';
-      kuru.dataset.action = 'sitting';
-    }
-
-    function animateSqueeze(now) {
-      const age = (now - squeezeAt) / 1000;
-      if (age >= 1.05) { reset(); return; }
-      const squash = Math.max(-0.075, Math.min(0.26,
-        Math.exp(-age * 5.8) * Math.sin(age * 17) * 0.32));
-      kuru.style.transform = 'scale(' + (1 + squash * 0.55) + ',' + (1 - squash) + ')';
-      frameId = requestAnimationFrame(animateSqueeze);
-    }
-
-    kuru.addEventListener('click', () => {
-      cancelAnimationFrame(frameId);
-      squeezeAt = performance.now();
-      kuru.dataset.action = 'squeeze';
-      frameId = requestAnimationFrame(animateSqueeze);
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) reset();
-    });
+  };
+  function squeeze(now=performance.now()/1000){tapAt=now;}
+  function update({time=performance.now()/1000}={}){
+    const pose=characterSqueezeFrame(time,tapAt);
+    root.scale.set(pose.x,pose.y,1);root.rotation.set(0,0,0);
+    return {squash:pose.squash,tapped:pose.tapped};
   }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountKuru, { once: true });
-  } else {
-    mountKuru();
-  }
-})();
+  function dispose(){texture.dispose();geometry.dispose();material.dispose();}
+  return {root,squeeze,update,dispose};
+}
