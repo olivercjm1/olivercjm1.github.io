@@ -158,7 +158,7 @@ const planet=new THREE.Mesh(new THREE.PlaneGeometry(1000/180,1000/180),new THREE
 planet.position.set(0,60/180,0);landscape.add(planet);
 
 const birthdayCharacter=createBirthdayCharacter();
-const character=birthdayCharacter.root;character.position.set(0,1.8,.3);landscape.add(character);
+const character=birthdayCharacter.root;character.position.set(0,1.65,.3);landscape.add(character);
 
 // Pose once, then leave every character transform untouched until a squeeze.
 birthdayCharacter.update({time:0,singing:false,volume:0,mode:'peek',phase:0,fade:0,motion:0});
