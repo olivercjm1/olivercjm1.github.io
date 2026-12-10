@@ -1,327 +1,217 @@
-import * as THREE from './vendor/three.module.js';
+// Your supplied SVG is preserved exactly. Load kuru.js with the defer attribute.
+(() => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-54 -144 108 210" width="108" height="210" aria-hidden="true">
+            <!-- Back hair -->
+            <ellipse cx="0" cy="-20" rx="40" ry="60" fill="#a4909b" stroke="#514550" stroke-width="1.2" />
 
-// Your original kuru() primitives are preserved below. Only the leg position,
-// arm pose, birthday colour mapping, hat and animation have been added.
-// The p5-style drawing adapter keeps the original dimensions and transforms.
-export const birthdayColors={skin:'#ffefe5',hair:'#a4909b',eye:'#5b34ad',eyeLight:'#eda9e7',outfit:'#292435',trim:'#ebcf99',pink:'#edb0c4',yellow:'#f1d58f',blue:'#a6cedc'};
-export function createBirthdayCharacter(){
- const root=new THREE.Group();root.name='original-kuru-seated';
- const model=new THREE.Group();model.scale.set(.008,-.008,.008);model.position.y=.48;root.add(model);
- const parts={};for(const name of ['head','body','leftArm','rightArm','legs']){parts[name]=new THREE.Group();model.add(parts[name]);}
- let parent=parts.head,transform=new THREE.Matrix4(),paint='#ffffff',outlined=true;const stack=[];
- const colorMap={}; // Preserve every original clothing colour. Only the added hat uses birthday colours.
- const materials=new Map();
- function material(color){color=colorMap[color]||color;if(!materials.has(color))materials.set(color,new THREE.MeshBasicMaterial({color}));return materials.get(color);}
- function selectPart(name){parent=parts[name];}
- function push(){stack.push({transform:transform.clone(),paint,outlined});}
- function pop(){({transform,paint,outlined}=stack.pop());}
- function translate(x,y,z=0){transform.multiply(new THREE.Matrix4().makeTranslation(x,y,z));}
- function rotate(degrees){transform.multiply(new THREE.Matrix4().makeRotationZ(degrees*Math.PI/180));}
- function rotateX(degrees){transform.multiply(new THREE.Matrix4().makeRotationX(degrees*Math.PI/180));}
- function rotateY(degrees){transform.multiply(new THREE.Matrix4().makeRotationY(degrees*Math.PI/180));}
- function fill(color){paint=typeof color==='number'?(color===0?'#000000':'#ffffff'):color;}
- function noStroke(){outlined=false;}
- function stroke(){outlined=true;}
- function primitive(geometry){const shape=new THREE.Mesh(geometry,material(paint));shape.matrix.copy(transform);shape.matrixAutoUpdate=false;parent.add(shape);if(outlined){const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geometry,20),new THREE.LineBasicMaterial({color:'#292435'}));shape.add(edges);}return shape;}
- function sphere(r){primitive(new THREE.SphereGeometry(r,24,16));}
- function ellipsoid(x,y,z){const geometry=new THREE.SphereGeometry(1,24,16);geometry.scale(x,y,z);primitive(geometry);}
- function box(w,h=w,d=w){primitive(new THREE.BoxGeometry(w,h,d));}
- function cylinder(r,h){primitive(new THREE.CylinderGeometry(r,r,h,24));}
- function cone(r,h){const geometry=new THREE.ConeGeometry(r,h,24);geometry.rotateZ(Math.PI);primitive(geometry);}
- function plane(w,h){primitive(new THREE.PlaneGeometry(w,h));}
- function torus(r,tube){primitive(new THREE.TorusGeometry(r,tube,12,24));}
-function drawOriginalKuru() {
-        selectPart('head');
-        // Draw head
-        push();
-        noStroke();
-        fill("#ffefe5");
-        translate(0, -40, 0);
-        sphere(40); // Head
-        pop();
-      
-        push();
-        translate(0, -15, 32);
-        fill(0);
-        noStroke();
-        plane(5,0.4);
-        pop();
-      
-        push();
-        noStroke();
-        translate(-15, -30, 35);
-        fill("#eda9e7");
-        cylinder(5,10);
-        pop();
-      
-        push();
-        noStroke();
-        translate(-15, -32, 35);
-        fill("#5b34ad");
-        cylinder(5.1,6);
-        pop();
-      
-        push();
-        noStroke();
-        translate(15, -30, 35);
-        fill("#eda9e7");
-        cylinder(5,10);
-        pop();
-      
-        push();
-        noStroke();
-        translate(15, -32, 35);
-        fill("#5b34ad");
-        cylinder(5.1,6);
-        pop();
-      
-        push();
-        noStroke();
-        translate(-25, -32, 30);
-        fill("#a4909b");
-        cone(5,50);
-        pop();
-      
-        push();
-        noStroke();
-        translate(25, -32, 30);
-        fill("#a4909b");
-        cone(5,50);
-        pop();
-      
-        push();
-        noStroke();
-        translate(0, -50, 0);
-        fill("#a4909b");
-        ellipsoid(40,30,50);
-        pop();
-      
-        push();
-        noStroke();
-        translate(30, -40, 0);
-        fill("#a4909b");
-        ellipsoid(10,30,30);
-        pop();
-      
-        push();
-        noStroke();
-        translate(-30, -40, 0);
-        fill("#a4909b");
-        ellipsoid(10,30,30);
-        pop();
-      
-        
-        push();
-        noStroke();
-        translate(0, -20, -30);
-        fill("#a4909b");
-        ellipsoid(40,60,20);
-        pop();
-      
-        selectPart('body');
-        // Draw body
-        push();
-        fill("#f7f7f7");
-        translate(0, 30, 0);
-        box(50, 60, 30); // Body
-        pop();
-      
-        push();
-        noStroke();
-        fill("#292435");
-        translate(-15, 30, 0);
-        rotate(10);
-        cylinder(18,60);
-        pop();
-      
-        push();
-        noStroke();
-        fill("#292435");
-        translate(15, 30, 0);
-        rotate(-10);
-        cylinder(18,60);
-        pop();
-      
-        push();
-        translate(-10, 5,0);
-        rotate(20);
-        stroke(0);
-        fill("#ebcf99");
-        box(20,2,40);
-        pop();
-      
-        push();
-        translate(10, 5,0);
-        rotate(-20);
-        stroke(0);
-        fill("#ebcf99");
-        box(20,2,40);
-        pop();
-      
-        push();
-        stroke(0);
-        rotate(30);
-        translate(5,15,15);
-        fill("#ebcf99");
-        box(10,5,10);
-        pop();
-      
-        push();
-        stroke(0);
-        rotate(-30);
-        translate(-5,15,15);
-        fill("#ebcf99");
-        box(10,5,10);
-        pop();
-      
-        push();
-        rotate(40);
-        noStroke();
-        translate(20,10,15);
-        fill("#5245d5");
-        box(10,5,10);
-        pop();
-      
-        push();
-        rotate(60);
-        noStroke();
-        translate(21,6,15);
-        fill("#5245d5");
-        box(10,5,10);
-        pop();
-      
-        push();
-        rotate(90);
-        noStroke();
-        translate(21,0,15);
-        fill("#5245d5");
-        box(10,5,10);
-        pop();
-      
-        push();
-        rotate(90);
-        noStroke();
-        translate(25,-5,15);
-        fill("#b17ee7");
-        box(10,5,10);
-        pop();
-      
-        push();
-        rotate(90);
-        noStroke();
-        translate(35,0,15);
-        fill("#b17ee7");
-        box(10,5,10);
-        pop();
-      
-        push();
-        noStroke();
-        translate(-20,35,0);
-        rotateX(90);
-        rotateY(-45);
-        fill("#ebcf99");
-        torus(30,2);
-        pop();
-      
-        push();
-        noStroke();
-        translate(20,35,0);
-        rotateX(90);
-        rotateY(45);
-        fill("#ebcf99");
-        torus(30,2);
-        pop();
-      
-      
-        selectPart('leftArm');
-        // Draw arms
-        push();
-        fill("#ffefe5");
-        translate(-35, 10, 0);
-        box(60, 10, 10); // Left arm
-        pop();
-      
-        push();
-        fill("#f7f7f7");
-        translate(-35, 11, 0);
-        box(30, 20, 20);
-        pop();
-      
-        push();
-        fill("#292435");
-        translate(-35, 11, 0);
-        box(24, 22, 22);
-        pop();
-      
-        selectPart('rightArm');
-        push();
-        fill("#ffefe5");
-        translate(35, 10, 0);
-        box(60, 10, 10); // Right arm
-        pop();
-      
-        push();
-        fill("#f7f7f7");
-        translate(35, 11, 0);
-        box(30, 20, 20);
-        pop();
-      
-        push();
-        fill("#292435");
-        translate(35, 11, 0);
-        box(24, 22, 22);
-        pop();
-      
-        selectPart('legs');
-        // Draw legs
-        push();
-        fill("#ffefe5");
-        translate(-15, 50, 25);
-        box(20, 20, 20); // Left leg
-        pop();
-      
-        push();
-        fill("#ffefe5");
-        translate(15, 50, 25);
-        box(20, 20, 20); // Right leg
-        pop();
-      }
- drawOriginalKuru();
- // Pivoting whole original sections changes the pose without altering their shapes.
- function pivot(part,x,y,z){const p=new THREE.Group();p.position.set(x,y,z);model.add(p);p.add(part);part.position.set(-x,-y,-z);return p;}
- const head=pivot(parts.head,0,-40,0),leftArm=pivot(parts.leftArm,-25,10,0),rightArm=pivot(parts.rightArm,25,10,0),legs=pivot(parts.legs,0,50,0);
- const hat=new THREE.Group();hat.position.set(3,-41,0);hat.rotation.z=.14;head.add(hat);
- function hatBand(geometry,color,y){const p=new THREE.Mesh(geometry,material(color));p.position.y=y;hat.add(p);return p;}
- // In p5 coordinates negative Y is up; the larger rim is at the bottom.
- hatBand(new THREE.CylinderGeometry(22,15,17,24),birthdayColors.pink,-8.5);
- hatBand(new THREE.CylinderGeometry(15,7.5,17,24),birthdayColors.yellow,-25.5);
- const tipGeometry=new THREE.ConeGeometry(7.5,17,24);tipGeometry.rotateZ(Math.PI);hatBand(tipGeometry,birthdayColors.blue,-42.5);
- hatBand(new THREE.SphereGeometry(4,16,12),'#fff5e9',-54);
- const eyeMeshes=parts.head.children.filter(p=>p.geometry?.type==='CylinderGeometry');
- const originalMouth=parts.head.children.find(p=>p.geometry?.type==='PlaneGeometry');
- const singingMouth=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),material('#372c42'));singingMouth.position.set(0,25,32);singingMouth.scale.set(2.5,3,1);head.add(singingMouth);singingMouth.visible=false;
- let tapAt=-100;
- function squeeze(now=performance.now()/1000){tapAt=now;}
- function update({time,singing,volume=0,mode='peek',phase=0,fade=1,motion=1}){
-  const age=time-tapAt;const tapped=age>=0&&age<1.2;
-  const tap=tapped?Math.exp(-age*5)*Math.sin(age*18)*.7:0;
-  const beat=singing?Math.pow((1+Math.sin(time*9.4))/2,2)*.18+Math.min(volume*.35,.08):0;
-  const squash=THREE.MathUtils.clamp((tap+beat)*motion,-.12,.5);
-  root.scale.set(1+squash*.62,1-squash,1+squash*.32);root.rotation.z=Math.sin(time*1.5)*.02*motion;
-  head.rotation.set(0,Math.sin(time*.45)*.04,0);leftArm.rotation.set(0,0,-1.05);rightArm.rotation.set(0,0,1.05);legs.rotation.x=0;
-  hat.rotation.z=.14+Math.sin(time*3)*.025*motion;
-  const blink=Math.sin(time*.65)>.996;eyeMeshes.forEach(eye=>{eye.scale.y=blink?.1:1;});
-  singingMouth.visible=singing;originalMouth.visible=!singing;singingMouth.scale.y=1.5+Math.min(volume*18,4);
-  if(singing){leftArm.rotation.z=-.6+Math.sin(time*4.7)*.14*motion;rightArm.rotation.z=.6-Math.sin(time*4.7)*.14*motion;head.rotation.z=Math.sin(time*4.7)*.035*motion;}
-  else{
-   if(mode==='snack'){leftArm.rotation.set(-1.1*fade,0,-1.05+.8*fade);head.rotation.x=-.12*fade;singingMouth.visible=true;originalMouth.visible=false;singingMouth.scale.y=1+Math.abs(Math.sin(phase*8));}
-   if(mode==='feather'){head.rotation.y=Math.sin(phase*.85)*.3*fade;rightArm.rotation.z=1.05-1.5*fade+Math.sin(phase*3)*.15*fade*motion;}
-   if(mode==='wave'||mode==='wiggle'){rightArm.rotation.z=1.05-2.3*fade+Math.sin(phase*6)*.23*fade*motion;head.rotation.z=.08*fade;}
-   if(mode==='stretch'){leftArm.rotation.z=-1.05+2.2*fade;rightArm.rotation.z=1.05-2.2*fade;head.rotation.x=.1*fade;}
-   if(mode==='peek')head.rotation.y=Math.sin(phase*.8)*.28*fade;
-   if(mode==='kick')legs.rotation.x=Math.sin(phase*4)*.2*fade*motion;
+            <!-- Head -->
+            <circle cx="0" cy="-35" r="35" fill="#ffefe5" stroke="#514550" stroke-width="1" />
+
+            <!-- Curved, tapered side hair -->
+            <g fill="#a4909b" stroke="#514550" stroke-width="1.2" stroke-linejoin="round">
+                <!-- Left side lock -->
+                <path d="
+    M -34 -66
+    C -43 -51, -41 -26, -31 -10
+    Q -27 -4, -25 0
+    C -25 -17, -28 -34, -21 -53
+    Q -25 -64, -34 -66 Z
+  " />
+
+                <!-- Right side lock -->
+                <path d="
+    M 34 -66
+    C 43 -51, 41 -26, 31 -10
+    Q 27 -4, 25 0
+    C 25 -17, 28 -34, 21 -53
+    Q 25 -64, 34 -66 Z
+  " />
+
+                <!-- Middle fringe -->
+                <path d="
+    M -40 -40
+    C -40 -87, 40 -87, 40 -40
+    Q 32 -45, 21 -42
+    Q 12 -39, 7 -48
+    Q -3 -36, -15 -41
+    Q -30 -37, -40 -60 Z
+  " />
+            </g>
+
+            <!-- Fine strands -->
+            <g fill="none" stroke="#796773" stroke-width=".8" stroke-linecap="round">
+                <path d="M -35 -45 Q -36 -26 -29 -12" />
+                <path d="M 35 -45 Q 36 -26 29 -12" />
+            </g>
+
+            <!-- Original body -->
+            <rect x="-25" y="0" width="50" height="60" fill="#f7f7f7" stroke="#292435" stroke-width=".65" />
+
+            <g fill="#292435">
+                <rect x="-18" y="-30" width="36" height="60" transform="translate(-15 30) rotate(10)" />
+                <rect x="-18" y="-30" width="36" height="60" transform="translate(15 30) rotate(-10)" />
+            </g>
+
+            <!-- Collar -->
+            <g fill="#ebcf99" stroke="#292435" stroke-width=".65">
+                <rect x="-10" y="-1" width="20" height="2" transform="translate(-10 5) rotate(20)" />
+                <rect x="-10" y="-1" width="20" height="2" transform="translate(10 5) rotate(-20)" />
+            </g>
+
+            <!-- Gold decorations -->
+            <g fill="none" stroke="#ebcf99" stroke-width="4" stroke-linecap="round">
+                <path d="M-41.213 56.213 L1.213 13.787" />
+                <path d="M-1.213 13.787 L41.213 56.213" />
+            </g>
+
+            <!-- Left arm: original pose, shorter hands -->
+            <g transform="translate(-25 10) rotate(-60.1606) translate(25 -10)" stroke="#292435" stroke-width=".65">
+                <rect x="-57" y="5" width="24" height="10" fill="#ffefe5" />
+                <rect x="-50" y="1" width="30" height="20" fill="#f7f7f7" />
+                <rect x="-47" y="0" width="24" height="22" fill="#292435" />
+            </g>
+
+            <!-- Right arm -->
+            <g transform="translate(25 10) rotate(60.1606) translate(-25 -10)" stroke="#292435" stroke-width=".65">
+                <rect x="33" y="5" width="24" height="10" fill="#ffefe5" />
+                <rect x="20" y="1" width="30" height="20" fill="#f7f7f7" />
+                <rect x="23" y="0" width="24" height="22" fill="#292435" />
+            </g>
+
+            <!-- Hat with outline -->
+            <g transform="translate(8 -77) rotate(8.0214)" stroke="#514550" stroke-width="1.2" stroke-linejoin="round">
+                <path d="M-15-17 H15 L22 0 H-22 Z" fill="#edb0c4" />
+                <path d="M-7.5-34 H7.5 L15-17 H-15 Z" fill="#f1d58f" />
+                <path d="M0-51 L7.5-34 H-7.5 Z" fill="#a6cedc" />
+                <circle cx="0" cy="-54" r="4" fill="#fff5e9" />
+            </g>
+
+            <!-- Original chest details -->
+            <g fill="#ebcf99" stroke="#292435" stroke-width=".65">
+                <rect x="-5" y="-2.5" width="10" height="5" transform="rotate(30) translate(5 15)" />
+                <rect x="-5" y="-2.5" width="10" height="5" transform="rotate(-30) translate(-5 15)" />
+            </g>
+
+            <g fill="#5245d5">
+                <rect x="-5" y="-2.5" width="10" height="5" transform="rotate(40) translate(20 10)" />
+                <rect x="-5" y="-2.5" width="10" height="5" transform="rotate(60) translate(21 6)" />
+                <rect x="-5" y="-2.5" width="10" height="5" transform="rotate(90) translate(21 0)" />
+            </g>
+
+            <g fill="#b17ee7">
+                <rect x="-5" y="-2.5" width="10" height="5" transform="rotate(90) translate(25 -5)" />
+                <rect x="-5" y="-2.5" width="10" height="5" transform="rotate(90) translate(35 0)" />
+            </g>
+
+            <!-- Seated legs -->
+            <g fill="#ffefe5" stroke="#292435" stroke-width=".65">
+                <rect x="-25" y="40" width="20" height="20" />
+                <rect x="5" y="40" width="20" height="20" />
+            </g>
+
+            <!-- Original side hair -->
+            <g fill="#a4909b">
+                <path d="M-25-57 L-20-7 H-30 Z" />
+                <path d="M25-57 L30-7 H20 Z" />
+            </g>
+
+            <!-- Slight smile -->
+            <path d="M -3 -11 Q 0 -9 3 -11" fill="none" stroke="#000" stroke-width=".7" stroke-linecap="round" />
+
+            <!-- Original purple eyes -->
+            <g fill="#eda9e7">
+                <rect x="-20" y="-35" width="10" height="10" />
+                <rect x="10" y="-35" width="10" height="10" />
+            </g>
+
+            <g fill="#5b34ad">
+                <rect x="-20.1" y="-35" width="10.2" height="6" />
+                <rect x="9.9" y="-35" width="10.2" height="6" />
+            </g>
+        </svg>`;
+  const css = `
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+        }
+
+        #kuru {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            touch-action: manipulation;
+            transform-origin: center 97.14%;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #kuru svg {
+            display: block;
+            width: auto;
+            height: min(82vh, 600px);
+            max-width: 90vw;
+            pointer-events: none;
+        }
+
+        #kuru:focus-visible {
+            outline: 2px solid #5b34ad;
+            outline-offset: 8px;
+        }
+    `;
+  function mountKuru() {
+    let kuru = document.getElementById('kuru');
+    if (!kuru) {
+      kuru = document.createElement('button');
+      kuru.id = 'kuru';
+      document.body.appendChild(kuru);
+    }
+    if (kuru.dataset.kuruMounted === 'true') return;
+    kuru.dataset.kuruMounted = 'true';
+    kuru.type = 'button';
+    kuru.setAttribute('aria-label', 'Squeeze Kuru');
+    kuru.innerHTML = svg;
+    if (!document.getElementById('kuru-styles')) {
+      const style = document.createElement('style');
+      style.id = 'kuru-styles';
+      style.textContent = css;
+      document.head.appendChild(style);
+    }
+
+    let squeezeAt = -Infinity;
+    let frameId = 0;
+    kuru.dataset.action = 'sitting';
+
+    function reset() {
+      cancelAnimationFrame(frameId);
+      frameId = 0;
+      kuru.style.transform = '';
+      kuru.dataset.action = 'sitting';
+    }
+
+    function animateSqueeze(now) {
+      const age = (now - squeezeAt) / 1000;
+      if (age >= 1.05) { reset(); return; }
+      const squash = Math.max(-0.075, Math.min(0.26,
+        Math.exp(-age * 5.8) * Math.sin(age * 17) * 0.32));
+      kuru.style.transform = 'scale(' + (1 + squash * 0.55) + ',' + (1 - squash) + ')';
+      frameId = requestAnimationFrame(animateSqueeze);
+    }
+
+    kuru.addEventListener('click', () => {
+      cancelAnimationFrame(frameId);
+      squeezeAt = performance.now();
+      kuru.dataset.action = 'squeeze';
+      frameId = requestAnimationFrame(animateSqueeze);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) reset();
+    });
   }
-  return {squash,tapped};
- }
- return {root,head,arms:[leftArm,rightArm],legs:[legs],squeeze,update};
-}
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountKuru, { once: true });
+  } else {
+    mountKuru();
+  }
+})();
